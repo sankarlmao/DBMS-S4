@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Placement System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">⚙️ Admin Panel</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" onclick="showSection('dashboard')">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('students')">Students</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('companies')">Companies</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('jobs')">Jobs</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('reports')">Reports</a>
+                    </li>
+                </ul>
+                <button class="btn btn-outline-light" onclick="logout()">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div id="alertBox" class="alert d-none"></div>
+        
+        <!-- Dashboard Section -->
+        <div id="dashboardSection" class="section">
+            <h4 class="mb-4">Dashboard Overview</h4>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <h5><i class="bi bi-people"></i> Total Students</h5>
+                            <h2 id="statStudents">0</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <h5><i class="bi bi-building"></i> Total Companies</h5>
+                            <h2 id="statCompanies">0</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body">
+                            <h5><i class="bi bi-briefcase"></i> Active Jobs</h5>
+                            <h2 id="statJobs">0</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card bg-secondary text-white">
+                        <div class="card-body">
+                            <h5><i class="bi bi-file-earmark-text"></i> Applications</h5>
+                            <h2 id="statApplications">0</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card bg-warning text-dark">
+                        <div class="card-body">
+                            <h5><i class="bi bi-trophy"></i> Placements</h5>
+                            <h2 id="statPlacements">0</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card bg-danger text-white">
+                        <div class="card-body">
+                            <h5><i class="bi bi-clock"></i> Pending Approvals</h5>
+                            <h2 id="statPending">0</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Students Section -->
+        <div id="studentsSection" class="section d-none">
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="bi bi-people"></i> All Students</h4>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Roll Number</th>
+                                    <th>Department</th>
+                                    <th>CGPA</th>
+                                    <th>Email</th>
+                                    <th>Registered</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentsTable">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Companies Section -->
+        <div id="companiesSection" class="section d-none">
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="bi bi-building"></i> All Companies</h4>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Company Name</th>
+                                    <th>Email</th>
+                                    <th>Website</th>
+                                    <th>Jobs Posted</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="companiesTable">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Jobs Section -->
+        <div id="jobsSection" class="section d-none">
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="bi bi-briefcase"></i> All Jobs</h4>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Job Title</th>
+                                    <th>Company</th>
+                                    <th>Location</th>
+                                    <th>Package</th>
+                                    <th>Applications</th>
+                                    <th>Deadline</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="jobsTable">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Section -->
+        <div id="reportsSection" class="section d-none">
+            <div class="row">
+                <div class="col-12 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h4><i class="bi bi-bar-chart"></i> Department-wise Placement Statistics</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Department</th>
+                                            <th>Total Students</th>
+                                            <th>Placed</th>
+                                            <th>Placement %</th>
+                                            <th>Avg Package</th>
+                                            <th>Highest Package</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="deptStatsTable">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h4><i class="bi bi-trophy"></i> Placement Records</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Student</th>
+                                            <th>Roll Number</th>
+                                            <th>Department</th>
+                                            <th>Company</th>
+                                            <th>Job Title</th>
+                                            <th>Package</th>
+                                            <th>Offer Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="placementsTable">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/main.js"></script>
+    <script>
+        // Check authentication
+        checkAuth('admin');
+        
+        // Load dashboard stats on page load
+        loadDashboardStats();
+        
+        function showSection(section) {
+            document.querySelectorAll('.section').forEach(s => s.classList.add('d-none'));
+            document.getElementById(section + 'Section').classList.remove('d-none');
+            
+            if (section === 'dashboard') loadDashboardStats();
+            if (section === 'students') loadStudents();
+            if (section === 'companies') loadCompanies();
+            if (section === 'jobs') loadJobs();
+            if (section === 'reports') loadReports();
+        }
+        
+        async function loadDashboardStats() {
+            try {
+                const response = await fetch('/api/admin/stats');
+                const stats = await response.json();
+                
+                document.getElementById('statStudents').textContent = stats.totalStudents || 0;
+                document.getElementById('statCompanies').textContent = stats.totalCompanies || 0;
+                document.getElementById('statJobs').textContent = stats.activeJobs || 0;
+                document.getElementById('statApplications').textContent = stats.totalApplications || 0;
+                document.getElementById('statPlacements').textContent = stats.totalPlacements || 0;
+                document.getElementById('statPending').textContent = stats.pendingApprovals || 0;
+            } catch (error) {
+                console.error('Failed to load stats:', error);
+            }
+        }
+        
+        async function loadStudents() {
+            try {
+                const response = await fetch('/api/admin/students');
+                const students = await response.json();
+                
+                const table = document.getElementById('studentsTable');
+                table.innerHTML = '';
+                
+                students.forEach(student => {
+                    table.innerHTML += `
+                        <tr>
+                            <td>${student.name}</td>
+                            <td>${student.roll_number}</td>
+                            <td>${student.department || 'N/A'}</td>
+                            <td>${student.cgpa || 'N/A'}</td>
+                            <td>${student.email}</td>
+                            <td>${new Date(student.registered_at).toLocaleDateString()}</td>
+                        </tr>
+                    `;
+                });
+                
+                if (students.length === 0) {
+                    table.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No students registered</td></tr>';
+                }
+            } catch (error) {
+                console.error('Failed to load students:', error);
+            }
+        }
+        
+        async function loadCompanies() {
+            try {
+                const response = await fetch('/api/admin/companies');
+                const companies = await response.json();
+                
+                const table = document.getElementById('companiesTable');
+                table.innerHTML = '';
+                
+                companies.forEach(company => {
+                    table.innerHTML += `
+                        <tr>
+                            <td>${company.name}</td>
+                            <td>${company.email}</td>
+                            <td>${company.website || 'N/A'}</td>
+                            <td>${company.job_count}</td>
+                            <td>
+                                <span class="badge bg-${company.is_approved ? 'success' : 'warning'}">
+                                    ${company.is_approved ? 'Approved' : 'Pending'}
+                                </span>
+                            </td>
+                            <td>
+                                ${!company.is_approved ? `
+                                    <button class="btn btn-success btn-sm" onclick="approveCompany(${company.company_id}, true)">Approve</button>
+                                    <button class="btn btn-danger btn-sm" onclick="approveCompany(${company.company_id}, false)">Reject</button>
+                                ` : '<span class="text-muted">-</span>'}
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                if (companies.length === 0) {
+                    table.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No companies registered</td></tr>';
+                }
+            } catch (error) {
+                console.error('Failed to load companies:', error);
+            }
+        }
+        
+        async function approveCompany(companyId, approved) {
+            try {
+                const response = await fetch(`/api/admin/companies/${companyId}/approve`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ approved })
+                });
+                
+                if (response.ok) {
+                    showAlert(`Company ${approved ? 'approved' : 'rejected'} successfully!`, 'success');
+                    loadCompanies();
+                    loadDashboardStats();
+                }
+            } catch (error) {
+                showAlert('Failed to update company status', 'danger');
+            }
+        }
+        
+        async function loadJobs() {
+            try {
+                const response = await fetch('/api/admin/jobs');
+                const jobs = await response.json();
+                
+                const table = document.getElementById('jobsTable');
+                table.innerHTML = '';
+                
+                jobs.forEach(job => {
+                    table.innerHTML += `
+                        <tr>
+                            <td>${job.title}</td>
+                            <td>${job.company_name}</td>
+                            <td>${job.location || 'N/A'}</td>
+                            <td>₹${(job.salary_package || 0).toLocaleString()}</td>
+                            <td>${job.application_count}</td>
+                            <td>${new Date(job.deadline).toLocaleDateString()}</td>
+                            <td>
+                                <span class="badge bg-${job.is_active ? 'success' : 'secondary'}">
+                                    ${job.is_active ? 'Active' : 'Inactive'}
+                                </span>
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                if (jobs.length === 0) {
+                    table.innerHTML = '<tr><td colspan="7" class="text-center text-muted">No jobs posted</td></tr>';
+                }
+            } catch (error) {
+                console.error('Failed to load jobs:', error);
+            }
+        }
+        
+        async function loadReports() {
+            try {
+                // Load department stats
+                const deptResponse = await fetch('/api/admin/reports/department-stats');
+                const deptStats = await deptResponse.json();
+                
+                const deptTable = document.getElementById('deptStatsTable');
+                deptTable.innerHTML = '';
+                
+                deptStats.forEach(stat => {
+                    const percentage = stat.total_students > 0 
+                        ? ((stat.placed_students / stat.total_students) * 100).toFixed(1) 
+                        : 0;
+                    
+                    deptTable.innerHTML += `
+                        <tr>
+                            <td>${stat.department || 'Unknown'}</td>
+                            <td>${stat.total_students}</td>
+                            <td>${stat.placed_students || 0}</td>
+                            <td>${percentage}%</td>
+                            <td>₹${(stat.avg_package || 0).toLocaleString()}</td>
+                            <td>₹${(stat.highest_package || 0).toLocaleString()}</td>
+                        </tr>
+                    `;
+                });
+                
+                // Load placement records
+                const placementsResponse = await fetch('/api/admin/reports/placements');
+                const placements = await placementsResponse.json();
+                
+                const placementsTable = document.getElementById('placementsTable');
+                placementsTable.innerHTML = '';
+                
+                placements.forEach(p => {
+                    placementsTable.innerHTML += `
+                        <tr>
+                            <td>${p.student_name}</td>
+                            <td>${p.roll_number}</td>
+                            <td>${p.department}</td>
+                            <td>${p.company_name}</td>
+                            <td>${p.job_title}</td>
+                            <td>₹${(p.offered_salary || 0).toLocaleString()}</td>
+                            <td>${new Date(p.offer_date).toLocaleDateString()}</td>
+                        </tr>
+                    `;
+                });
+                
+                if (placements.length === 0) {
+                    placementsTable.innerHTML = '<tr><td colspan="7" class="text-center text-muted">No placements yet</td></tr>';
+                }
+            } catch (error) {
+                console.error('Failed to load reports:', error);
+            }
+        }
+    </script>
+</body>
+</html>

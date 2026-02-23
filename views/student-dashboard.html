@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Placement System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="#">🎓 Placement Portal</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" onclick="showSection('profile')">Profile</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('jobs')">Browse Jobs</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('applications')">My Applications</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('offers')">Offers</a>
+                    </li>
+                </ul>
+                <button class="btn btn-outline-light" onclick="logout()">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div id="alertBox" class="alert d-none"></div>
+        
+        <!-- Profile Section -->
+        <div id="profileSection" class="section">
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="bi bi-person"></i> My Profile</h4>
+                </div>
+                <div class="card-body">
+                    <form id="profileForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" class="form-control" id="profileName" name="name">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Roll Number</label>
+                                <input type="text" class="form-control" id="profileRollNumber" readonly>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" id="profileEmail" readonly>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Phone</label>
+                                <input type="text" class="form-control" id="profilePhone" name="phone">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Department</label>
+                                <input type="text" class="form-control" id="profileDepartment" name="department">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">CGPA</label>
+                                <input type="number" step="0.01" class="form-control" id="profileCgpa" name="cgpa">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Graduation Year</label>
+                                <input type="number" class="form-control" id="profileGradYear" name="graduationYear">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Update Profile</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Jobs Section -->
+        <div id="jobsSection" class="section d-none">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4><i class="bi bi-briefcase"></i> Available Jobs</h4>
+                    <button class="btn btn-outline-primary btn-sm" onclick="loadJobs()">
+                        <i class="bi bi-arrow-clockwise"></i> Refresh
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div id="jobsList" class="row">
+                        <!-- Jobs will be loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Applications Section -->
+        <div id="applicationsSection" class="section d-none">
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="bi bi-file-earmark-text"></i> My Applications</h4>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Company</th>
+                                    <th>Job Title</th>
+                                    <th>Package</th>
+                                    <th>Applied On</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="applicationsTable">
+                                <!-- Applications will be loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Offers Section -->
+        <div id="offersSection" class="section d-none">
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="bi bi-trophy"></i> My Offers</h4>
+                </div>
+                <div class="card-body">
+                    <div id="offersList">
+                        <!-- Offers will be loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/main.js"></script>
+    <script>
+        // Check authentication
+        checkAuth('student');
+        
+        // Load profile on page load
+        loadProfile();
+        
+        function showSection(section) {
+            document.querySelectorAll('.section').forEach(s => s.classList.add('d-none'));
+            document.getElementById(section + 'Section').classList.remove('d-none');
+            
+            // Load data for the section
+            if (section === 'jobs') loadJobs();
+            if (section === 'applications') loadApplications();
+            if (section === 'offers') loadOffers();
+        }
+        
+        async function loadProfile() {
+            try {
+                const response = await fetch('/api/student/profile');
+                const profile = await response.json();
+                
+                document.getElementById('profileName').value = profile.name || '';
+                document.getElementById('profileRollNumber').value = profile.roll_number || '';
+                document.getElementById('profileEmail').value = profile.email || '';
+                document.getElementById('profilePhone').value = profile.phone || '';
+                document.getElementById('profileDepartment').value = profile.department || '';
+                document.getElementById('profileCgpa').value = profile.cgpa || '';
+                document.getElementById('profileGradYear').value = profile.graduation_year || '';
+            } catch (error) {
+                console.error('Failed to load profile:', error);
+            }
+        }
+        
+        async function loadJobs() {
+            try {
+                const response = await fetch('/api/student/jobs');
+                const jobs = await response.json();
+                
+                const jobsList = document.getElementById('jobsList');
+                jobsList.innerHTML = jobs.length === 0 ? '<p class="text-muted">No jobs available at the moment.</p>' : '';
+                
+                jobs.forEach(job => {
+                    jobsList.innerHTML += `
+                        <div class="col-md-6 mb-3">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">${job.title}</h5>
+                                    <h6 class="card-subtitle mb-2 text-muted">${job.company_name}</h6>
+                                    <p class="card-text">${job.description || 'No description'}</p>
+                                    <ul class="list-unstyled">
+                                        <li><i class="bi bi-geo-alt"></i> ${job.location || 'Not specified'}</li>
+                                        <li><i class="bi bi-currency-rupee"></i> ₹${(job.salary_package || 0).toLocaleString()}</li>
+                                        <li><i class="bi bi-graph-up"></i> Min CGPA: ${job.min_cgpa}</li>
+                                        <li><i class="bi bi-calendar"></i> Deadline: ${new Date(job.deadline).toLocaleDateString()}</li>
+                                    </ul>
+                                    <button class="btn btn-primary" onclick="applyJob(${job.job_id})">Apply Now</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            } catch (error) {
+                console.error('Failed to load jobs:', error);
+            }
+        }
+        
+        async function applyJob(jobId) {
+            try {
+                const response = await fetch(`/api/student/apply/${jobId}`, { method: 'POST' });
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showAlert('Application submitted successfully!', 'success');
+                    loadJobs();
+                } else {
+                    showAlert(data.message, 'danger');
+                }
+            } catch (error) {
+                showAlert('Failed to apply', 'danger');
+            }
+        }
+        
+        async function loadApplications() {
+            try {
+                const response = await fetch('/api/student/applications');
+                const applications = await response.json();
+                
+                const table = document.getElementById('applicationsTable');
+                table.innerHTML = '';
+                
+                applications.forEach(app => {
+                    const statusClass = {
+                        'pending': 'warning',
+                        'shortlisted': 'info',
+                        'rejected': 'danger',
+                        'selected': 'success'
+                    }[app.status];
+                    
+                    table.innerHTML += `
+                        <tr>
+                            <td>${app.company_name}</td>
+                            <td>${app.job_title}</td>
+                            <td>₹${(app.salary_package || 0).toLocaleString()}</td>
+                            <td>${new Date(app.applied_at).toLocaleDateString()}</td>
+                            <td><span class="badge bg-${statusClass}">${app.status}</span></td>
+                        </tr>
+                    `;
+                });
+                
+                if (applications.length === 0) {
+                    table.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No applications yet</td></tr>';
+                }
+            } catch (error) {
+                console.error('Failed to load applications:', error);
+            }
+        }
+        
+        async function loadOffers() {
+            try {
+                const response = await fetch('/api/student/offers');
+                const offers = await response.json();
+                
+                const offersList = document.getElementById('offersList');
+                offersList.innerHTML = offers.length === 0 ? '<p class="text-muted">No offers yet.</p>' : '';
+                
+                offers.forEach(offer => {
+                    offersList.innerHTML += `
+                        <div class="card mb-3 border-success">
+                            <div class="card-body">
+                                <h5 class="card-title text-success"><i class="bi bi-trophy"></i> ${offer.job_title}</h5>
+                                <h6 class="card-subtitle mb-2">${offer.company_name}</h6>
+                                <p class="card-text">
+                                    <strong>Offered Package:</strong> ₹${(offer.offered_salary || 0).toLocaleString()}<br>
+                                    <strong>Offer Date:</strong> ${new Date(offer.offer_date).toLocaleDateString()}<br>
+                                    <strong>Status:</strong> <span class="badge bg-${offer.status === 'accepted' ? 'success' : offer.status === 'declined' ? 'danger' : 'warning'}">${offer.status}</span>
+                                </p>
+                            </div>
+                        </div>
+                    `;
+                });
+            } catch (error) {
+                console.error('Failed to load offers:', error);
+            }
+        }
+        
+        document.getElementById('profileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                name: document.getElementById('profileName').value,
+                phone: document.getElementById('profilePhone').value,
+                department: document.getElementById('profileDepartment').value,
+                cgpa: parseFloat(document.getElementById('profileCgpa').value),
+                graduationYear: parseInt(document.getElementById('profileGradYear').value)
+            };
+            
+            try {
+                const response = await fetch('/api/student/profile', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+                
+                if (response.ok) {
+                    showAlert('Profile updated successfully!', 'success');
+                } else {
+                    showAlert('Failed to update profile', 'danger');
+                }
+            } catch (error) {
+                showAlert('An error occurred', 'danger');
+            }
+        });
+    </script>
+</body>
+</html>

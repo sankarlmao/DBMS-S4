@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Dashboard - Placement System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+        <div class="container">
+            <a class="navbar-brand" href="#">🏢 Placement Portal - Company</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" onclick="showSection('profile')">Profile</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('postJob')">Post Job</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showSection('myJobs')">My Jobs</a>
+                    </li>
+                </ul>
+                <button class="btn btn-outline-light" onclick="logout()">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div id="alertBox" class="alert d-none"></div>
+        
+        <!-- Approval Status Banner -->
+        <div id="approvalBanner" class="alert alert-warning d-none">
+            <i class="bi bi-exclamation-triangle"></i> Your company is pending approval. You cannot post jobs until approved by admin.
+        </div>
+        
+        <!-- Profile Section -->
+        <div id="profileSection" class="section">
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="bi bi-building"></i> Company Profile</h4>
+                </div>
+                <div class="card-body">
+                    <form id="profileForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Company Name</label>
+                                <input type="text" class="form-control" id="companyName" name="name">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" id="companyEmail" readonly>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Website</label>
+                                <input type="url" class="form-control" id="companyWebsite" name="website">
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label class="form-label">Description</label>
+                                <textarea class="form-control" id="companyDescription" name="description" rows="4"></textarea>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-success">Update Profile</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Post Job Section -->
+        <div id="postJobSection" class="section d-none">
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="bi bi-plus-circle"></i> Post New Job</h4>
+                </div>
+                <div class="card-body">
+                    <form id="jobForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Job Title *</label>
+                                <input type="text" class="form-control" id="jobTitle" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Location</label>
+                                <input type="text" class="form-control" id="jobLocation">
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label class="form-label">Job Description</label>
+                                <textarea class="form-control" id="jobDescription" rows="4"></textarea>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Salary Package (₹)</label>
+                                <input type="number" class="form-control" id="jobSalary">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Minimum CGPA</label>
+                                <input type="number" step="0.01" class="form-control" id="jobMinCgpa" value="0">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Application Deadline *</label>
+                                <input type="date" class="form-control" id="jobDeadline" required>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label class="form-label">Eligible Departments</label>
+                                <input type="text" class="form-control" id="jobDepartments" placeholder="e.g., Computer Science, IT, Electronics">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-success">Post Job</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Jobs Section -->
+        <div id="myJobsSection" class="section d-none">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4><i class="bi bi-briefcase"></i> My Posted Jobs</h4>
+                    <button class="btn btn-outline-success btn-sm" onclick="loadMyJobs()">
+                        <i class="bi bi-arrow-clockwise"></i> Refresh
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div id="myJobsList">
+                        <!-- Jobs will be loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Applicants Modal -->
+        <div class="modal fade" id="applicantsModal" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Applicants</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Roll Number</th>
+                                        <th>Department</th>
+                                        <th>CGPA</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="applicantsTable">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/main.js"></script>
+    <script>
+        // Check authentication
+        checkAuth('company');
+        
+        let isApproved = false;
+        
+        // Load profile on page load
+        loadProfile();
+        
+        function showSection(section) {
+            document.querySelectorAll('.section').forEach(s => s.classList.add('d-none'));
+            document.getElementById(section + 'Section').classList.remove('d-none');
+            
+            if (section === 'myJobs') loadMyJobs();
+        }
+        
+        async function loadProfile() {
+            try {
+                const response = await fetch('/api/company/profile');
+                const profile = await response.json();
+                
+                document.getElementById('companyName').value = profile.name || '';
+                document.getElementById('companyEmail').value = profile.email || '';
+                document.getElementById('companyWebsite').value = profile.website || '';
+                document.getElementById('companyDescription').value = profile.description || '';
+                
+                isApproved = profile.is_approved;
+                if (!isApproved) {
+                    document.getElementById('approvalBanner').classList.remove('d-none');
+                }
+            } catch (error) {
+                console.error('Failed to load profile:', error);
+            }
+        }
+        
+        async function loadMyJobs() {
+            try {
+                const response = await fetch('/api/company/jobs');
+                const jobs = await response.json();
+                
+                const jobsList = document.getElementById('myJobsList');
+                jobsList.innerHTML = jobs.length === 0 ? '<p class="text-muted">No jobs posted yet.</p>' : '';
+                
+                jobs.forEach(job => {
+                    jobsList.innerHTML += `
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h5 class="card-title">${job.title}</h5>
+                                        <p class="card-text text-muted">${job.description || 'No description'}</p>
+                                        <ul class="list-inline">
+                                            <li class="list-inline-item"><i class="bi bi-geo-alt"></i> ${job.location || 'N/A'}</li>
+                                            <li class="list-inline-item"><i class="bi bi-currency-rupee"></i> ₹${(job.salary_package || 0).toLocaleString()}</li>
+                                            <li class="list-inline-item"><i class="bi bi-calendar"></i> ${new Date(job.deadline).toLocaleDateString()}</li>
+                                            <li class="list-inline-item">
+                                                <span class="badge bg-${job.is_active ? 'success' : 'secondary'}">${job.is_active ? 'Active' : 'Inactive'}</span>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <button class="btn btn-primary btn-sm" onclick="viewApplicants(${job.job_id})">
+                                            <i class="bi bi-people"></i> View Applicants
+                                        </button>
+                                        <button class="btn btn-outline-secondary btn-sm" onclick="toggleJobStatus(${job.job_id}, ${!job.is_active})">
+                                            ${job.is_active ? 'Deactivate' : 'Activate'}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            } catch (error) {
+                console.error('Failed to load jobs:', error);
+            }
+        }
+        
+        async function viewApplicants(jobId) {
+            try {
+                const response = await fetch(`/api/company/jobs/${jobId}/applicants`);
+                const applicants = await response.json();
+                
+                const table = document.getElementById('applicantsTable');
+                table.innerHTML = '';
+                
+                applicants.forEach(app => {
+                    const statusClass = {
+                        'pending': 'warning',
+                        'shortlisted': 'info',
+                        'rejected': 'danger',
+                        'selected': 'success'
+                    }[app.status];
+                    
+                    table.innerHTML += `
+                        <tr>
+                            <td>${app.name}</td>
+                            <td>${app.roll_number}</td>
+                            <td>${app.department}</td>
+                            <td>${app.cgpa}</td>
+                            <td><span class="badge bg-${statusClass}">${app.status}</span></td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-info" onclick="updateStatus(${app.application_id}, 'shortlisted')" ${app.status !== 'pending' ? 'disabled' : ''}>Shortlist</button>
+                                    <button class="btn btn-success" onclick="updateStatus(${app.application_id}, 'selected')" ${app.status === 'selected' || app.status === 'rejected' ? 'disabled' : ''}>Select</button>
+                                    <button class="btn btn-danger" onclick="updateStatus(${app.application_id}, 'rejected')" ${app.status === 'selected' || app.status === 'rejected' ? 'disabled' : ''}>Reject</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                if (applicants.length === 0) {
+                    table.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No applicants yet</td></tr>';
+                }
+                
+                new bootstrap.Modal(document.getElementById('applicantsModal')).show();
+            } catch (error) {
+                console.error('Failed to load applicants:', error);
+            }
+        }
+        
+        async function updateStatus(applicationId, status) {
+            try {
+                const response = await fetch(`/api/company/applications/${applicationId}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status })
+                });
+                
+                if (response.ok) {
+                    showAlert('Status updated successfully!', 'success');
+                    // Refresh the modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('applicantsModal'));
+                    modal.hide();
+                } else {
+                    const data = await response.json();
+                    showAlert(data.message, 'danger');
+                }
+            } catch (error) {
+                showAlert('Failed to update status', 'danger');
+            }
+        }
+        
+        async function toggleJobStatus(jobId, isActive) {
+            try {
+                const response = await fetch(`/api/company/jobs/${jobId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ isActive })
+                });
+                
+                if (response.ok) {
+                    showAlert('Job status updated!', 'success');
+                    loadMyJobs();
+                }
+            } catch (error) {
+                showAlert('Failed to update job', 'danger');
+            }
+        }
+        
+        document.getElementById('profileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                name: document.getElementById('companyName').value,
+                website: document.getElementById('companyWebsite').value,
+                description: document.getElementById('companyDescription').value
+            };
+            
+            try {
+                const response = await fetch('/api/company/profile', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+                
+                if (response.ok) {
+                    showAlert('Profile updated successfully!', 'success');
+                } else {
+                    showAlert('Failed to update profile', 'danger');
+                }
+            } catch (error) {
+                showAlert('An error occurred', 'danger');
+            }
+        });
+        
+        document.getElementById('jobForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (!isApproved) {
+                showAlert('Your company must be approved before posting jobs', 'danger');
+                return;
+            }
+            
+            const formData = {
+                title: document.getElementById('jobTitle').value,
+                description: document.getElementById('jobDescription').value,
+                location: document.getElementById('jobLocation').value,
+                salaryPackage: parseFloat(document.getElementById('jobSalary').value) || 0,
+                minCgpa: parseFloat(document.getElementById('jobMinCgpa').value) || 0,
+                eligibleDepartments: document.getElementById('jobDepartments').value,
+                deadline: document.getElementById('jobDeadline').value
+            };
+            
+            try {
+                const response = await fetch('/api/company/jobs', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showAlert('Job posted successfully!', 'success');
+                    document.getElementById('jobForm').reset();
+                } else {
+                    showAlert(data.message, 'danger');
+                }
+            } catch (error) {
+                showAlert('Failed to post job', 'danger');
+            }
+        });
+    </script>
+</body>
+</html>
