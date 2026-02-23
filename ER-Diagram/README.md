@@ -4,6 +4,12 @@
 
 This folder contains the ER diagram documentation for the placement system database.
 
+## Folders
+
+| Folder | Description |
+|--------|-------------|
+| [OG-version-ER](OG-version-ER/) | Classic Chen notation ER diagrams (rectangles, diamonds, ovals) |
+
 ## Files
 
 | File | Description |
