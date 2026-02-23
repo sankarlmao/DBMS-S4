@@ -1,0 +1,123 @@
+================================================================================
+              STUDENT PLACEMENT MANAGEMENT SYSTEM - ER DIAGRAM
+================================================================================
+
+                              ┌─────────────────────┐
+                              │       USERS         │
+                              ├─────────────────────┤
+                              │ * user_id      [PK] │
+                              │   email        [UK] │
+                              │   password_hash     │
+                              │   role              │
+                              │   created_at        │
+                              │   updated_at        │
+                              └──────────┬──────────┘
+                                         │
+              ┌──────────────────────────┼──────────────────────────┐
+              │                          │                          │
+              │ 1:1                       │ 1:1                      │ 1:N
+              ▼                          ▼                          ▼
+┌─────────────────────┐    ┌─────────────────────┐    ┌─────────────────────┐
+│      STUDENTS       │    │     COMPANIES       │    │     AUDIT_LOG       │
+├─────────────────────┤    ├─────────────────────┤    ├─────────────────────┤
+│ * student_id   [PK] │    │ * company_id   [PK] │    │ * log_id       [PK] │
+│   user_id [FK] [UK] │    │   user_id [FK] [UK] │    │   user_id      [FK] │
+│   name              │    │   name              │    │   action            │
+│   roll_number  [UK] │    │   email             │    │   table_name        │
+│   email             │    │   description       │    │   record_id         │
+│   phone             │    │   website           │    │   details           │
+│   department        │    │   is_approved       │    │   created_at        │
+│   cgpa              │    │   created_at        │    └─────────────────────┘
+│   graduation_year   │    └──────────┬──────────┘
+│   resume_url        │               │
+│   created_at        │               │ 1:N
+└──────────┬──────────┘               ▼
+           │              ┌─────────────────────┐
+           │              │        JOBS         │
+           │              ├─────────────────────┤
+           │              │ * job_id       [PK] │
+           │              │   company_id   [FK] │
+           │              │   title             │
+           │              │   description       │
+           │              │   location          │
+           │              │   salary_package    │
+           │              │   min_cgpa          │
+           │              │   eligible_depts    │
+           │              │   deadline          │
+           │              │   is_active         │
+           │              │   created_at        │
+           │              └──────────┬──────────┘
+           │                         │
+           │ 1:N                     │ 1:N
+           │                         │
+           │    ┌────────────────────┘
+           │    │
+           ▼    ▼
+┌─────────────────────────┐
+│      APPLICATIONS       │
+├─────────────────────────┤
+│ * application_id   [PK] │
+│   student_id       [FK] │◄─────── UNIQUE(student_id, job_id)
+│   job_id           [FK] │
+│   status                │ ──────► ENUM: pending, shortlisted,
+│   applied_at            │              rejected, selected
+│   updated_at            │
+└────────────┬────────────┘
+             │
+             │ 1:1
+             ▼
+┌─────────────────────────┐
+│        OFFERS           │
+├─────────────────────────┤
+│ * offer_id         [PK] │
+│   application_id   [FK] │◄─────── UNIQUE (one offer per application)
+│   offered_salary        │
+│   offer_date            │
+│   status                │ ──────► ENUM: pending, accepted, declined
+│   created_at            │
+└─────────────────────────┘
+
+
+================================================================================
+                            LEGEND
+================================================================================
+
+    [PK]  = Primary Key
+    [FK]  = Foreign Key
+    [UK]  = Unique Key
+    *     = Required/NOT NULL
+    
+    ─────►  = One-to-Many relationship (1:N)
+    ─────   = One-to-One relationship (1:1)
+    
+================================================================================
+                        RELATIONSHIP SUMMARY
+================================================================================
+
+    USERS ─────────────── STUDENTS        One user has zero or one student profile
+          └──────────────┬ COMPANIES      One user has zero or one company profile
+                         └ AUDIT_LOG      One user generates many audit entries
+
+    COMPANIES ─────────── JOBS            One company posts many jobs
+    
+    STUDENTS ─────────┬── APPLICATIONS    One student submits many applications
+    JOBS ─────────────┘                   One job receives many applications
+    
+    APPLICATIONS ──────── OFFERS          One application may have one offer
+
+================================================================================
+                        CARDINALITY MATRIX
+================================================================================
+
+    ┌───────────────┬─────────┬───────────┬──────┬──────────────┬────────┬───────────┐
+    │               │ USERS   │ STUDENTS  │ COMP │ JOBS         │ APPS   │ OFFERS    │
+    ├───────────────┼─────────┼───────────┼──────┼──────────────┼────────┼───────────┤
+    │ USERS         │    -    │   1:0..1  │1:0..1│      -       │   -    │    -      │
+    │ STUDENTS      │  1:1    │     -     │  -   │      -       │  1:N   │    -      │
+    │ COMPANIES     │  1:1    │     -     │  -   │     1:N      │   -    │    -      │
+    │ JOBS          │   -     │     -     │ N:1  │      -       │  1:N   │    -      │
+    │ APPLICATIONS  │   -     │    N:1    │  -   │     N:1      │   -    │  1:0..1   │
+    │ OFFERS        │   -     │     -     │  -   │      -       │  1:1   │    -      │
+    └───────────────┴─────────┴───────────┴──────┴──────────────┴────────┴───────────┘
+
+================================================================================
